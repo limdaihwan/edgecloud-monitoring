@@ -1,6 +1,7 @@
 # edgecloud-monitoring
 
 [![tests](https://github.com/limdaihwan/edgecloud-monitoring/actions/workflows/ci.yml/badge.svg)](https://github.com/limdaihwan/edgecloud-monitoring/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/github/1500965817.svg)](https://doi.org/10.5281/zenodo.25354401)
 
 Reference implementation and reproduction code for
 
