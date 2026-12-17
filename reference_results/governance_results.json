@@ -1,0 +1,69 @@
+{
+  "n": 12000,
+  "n_violation": 2400,
+  "false_permits": 0,
+  "permit": 8433,
+  "deny": 2400,
+  "escalate": 1167,
+  "denied_by_type": {
+    "invalid_agent": 480,
+    "unregistered_model": 480,
+    "unauthorized_scope": 480,
+    "soc_violation": 480,
+    "stale_context": 480
+  },
+  "reasons": {
+    "High-risk discharge: human approval required": 1167,
+    "All rules satisfied": 8433,
+    "Vehicle/ActionScope mismatch": 480,
+    "ModelVersion not approved": 480,
+    "AgentID not registered": 480,
+    "Context age > freshness window": 480,
+    "Projected SOC < SOC_min": 480
+  },
+  "evidence_bytes": {
+    "mean": 339.29975,
+    "min": 325,
+    "max": 354
+  },
+  "baselines": {
+    "B0 no governance": {
+      "violations_executed": 2400,
+      "high_risk_unreviewed": 1167,
+      "valid_denied": 0,
+      "human_reviews": 0,
+      "evidence": "none"
+    },
+    "B1 binary gate (permit high-risk)": {
+      "violations_executed": 0,
+      "high_risk_unreviewed": 1167,
+      "valid_denied": 0,
+      "human_reviews": 0,
+      "evidence": "100%"
+    },
+    "B2 binary gate (deny high-risk)": {
+      "violations_executed": 0,
+      "high_risk_unreviewed": 0,
+      "valid_denied": 1167,
+      "human_reviews": 0,
+      "evidence": "100%"
+    },
+    "B3 three-way gate + central DB": {
+      "violations_executed": 0,
+      "high_risk_unreviewed": 0,
+      "valid_denied": 0,
+      "human_reviews": 1167,
+      "evidence": "100%"
+    }
+  },
+  "ledger_ok": true,
+  "policy": {
+    "version": "V2H-P-2026.1",
+    "freshness_s": 60.0,
+    "soc_min": 0.4,
+    "risk_departure_h": 2.0,
+    "risk_margin_pp": 15.0,
+    "risk_load_kw": 6.5,
+    "ev_kwh": 64.0
+  }
+}

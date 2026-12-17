@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "v2h-edgecloud"
+version = "1.1.0"
+description = "Edge-cloud real-time monitoring and anomaly detection system (V2H case): reference implementation"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [{name = "Dai Hwan Lim"}, {name = "Marouane Baslam"}, {name = "JeiHyun Moon"}, {name = "JoonTae Lee"}, {name = "HyunHo Hwang"}]
+dependencies = ["numpy>=1.22", "scipy>=1.8"]
+
+[project.optional-dependencies]
+ml = ["torch>=2.0"]
+onnx = ["torch>=2.0", "onnx>=1.14"]
+test = ["pytest>=7"]
+
+[project.urls]
+Repository = "https://github.com/limdaihwan/edgecloud-monitoring"
+
+[project.scripts]
+v2h-edgecloud = "v2h_edgecloud.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+v2h_edgecloud = ["models/*.pt"]
