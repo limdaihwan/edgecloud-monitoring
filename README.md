@@ -16,6 +16,12 @@ Reference implementation and reproduction code for
 
 V2H 결과는 모두 시뮬레이션이며 실측 V2H 데이터가 아닙니다. 공개 벤치마크(SWaT, SMD, CWRU) 결과는 학회판에서 보고한 값이며, 이 저장소에는 데이터셋이 들어 있지 않습니다.
 
+## English test dashboard
+
+[Screenshot](docs/dashboard/preview.png) · [Interactive HTML](docs/dashboard/index.html)
+
+Download and open the HTML in a browser to replay the CLI fault-response simulation and compare reference results. The dashboard also records the local run of the repository's pytest suite (9/9 passed).
+
 ## 빠른 시작
 
 ```bash

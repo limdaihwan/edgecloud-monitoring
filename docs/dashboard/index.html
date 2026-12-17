@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V2H Edge–Cloud Test Dashboard</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1421;--panel:#111e2e;--line:#283b4e;--muted:#aabbd0;--mint:#60e4bf;--blue:#88b9ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f0f5fb;font:15px/1.6 "Segoe UI","Malgun Gothic",sans-serif}
+main{max-width:1240px;margin:auto;padding:38px 32px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,38px);line-height:1.2;letter-spacing:-.03em}h2{font-size:20px}
+header p,.muted,small{color:var(--muted)}header p{margin-top:8px}a{color:var(--blue)}
+.panel{padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.split{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin-top:16px}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.tag{color:var(--mint);font-size:13px;font-weight:650}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.stat{border-top:1px solid var(--line);padding:10px 4px}.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--mint);margin:12px 0}
+.events{display:flex;gap:6px;flex-wrap:wrap}
+button,select{font:inherit;border:1px solid var(--line);border-radius:7px;background:#182b3e;color:inherit;padding:5px 10px}
+button{cursor:pointer}button[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);text-align:left;padding:7px 5px}
+th{color:var(--muted);font-weight:500}td:last-child,th:last-child{text-align:right}
+.bar{height:6px;border-radius:4px;background:#293f52;overflow:hidden;margin-top:5px}.bar i{display:block;background:var(--mint);height:100%}
+details{margin-top:16px}summary{cursor:pointer;font-weight:650}
+@media(max-width:760px){main{padding:22px 16px}.split{grid-template-columns:1fr}header{align-items:flex-start}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body><main>
+<header><div><h1>V2H Edge–Cloud Test Dashboard</h1><p>Fault response, WAN costs, and anomaly detection</p></div><a href="https://github.com/limdaihwan/edgecloud-monitoring/tree/2f12a1a31076710f7d70824144aeb62c8f206305">Source on GitHub</a></header>
+<section class="panel" aria-labelledby="runtime">
+<div class="row"><h2 id="runtime">Fault response timeline</h2><span class="tag">CLI simulation log</span></div>
+<div class="stats" aria-live="polite">
+<div class="stat"><small>Simulation time</small><b id="time"></b></div>
+<div class="stat"><small>Supervisor state</small><b id="mode"></b></div>
+<div class="stat"><small>Grid status</small><b id="grid"></b></div>
+<div class="stat"><small>ESS / EV power</small><b id="power"></b></div>
+</div>
+<label for="minute">Simulation minute</label><input id="minute" type="range" min="0" max="39" value="8">
+<div class="events" id="events"><button data-step="0">Normal · 17:00</button><button data-step="5">WAN outage · 17:05</button><button data-step="8">Fail-safe · 17:08</button><button data-step="20">WAN restored · 17:20</button><button data-step="25">Grid outage · 17:25</button><button data-step="38">Thermal fault · 17:38</button></div>
+<p class="muted" id="action" style="margin-top:12px"></p>
+</section>
+<div class="split">
+<section class="panel"><div class="row"><h2>Costs by WAN unavailability</h2><div><label for="wan">WAN unavailability</label> <select id="wan"><option value="0.05">5%</option><option value="0.1">10%</option><option value="0.2">20%</option><option value="0.3" selected>30%</option></select></div></div>
+<p class="muted">Reference simulation · USD/day</p>
+<table><thead><tr><th scope="col">Control strategy</th><th scope="col">Daily cost</th></tr></thead><tbody id="costs"></tbody></table>
+<p id="outage" class="muted" style="margin-top:9px"></p>
+</section>
+<section class="panel"><h2>Anomaly detection</h2><p class="muted">Reference simulation · 300 fault episodes</p>
+<table><thead><tr><th scope="col">Detector</th><th scope="col">Detection rate</th></tr></thead><tbody id="detectors"></tbody></table>
+</section>
+</div>
+<details class="panel" id="unit" open><summary id="unit-summary">Unit tests</summary><p class="muted" id="unit-meta"></p><table><thead><tr><th scope="col">Test case</th><th scope="col">Result</th></tr></thead><tbody id="checks"></tbody></table></details>
+</main>
+<script id="test-data" type="application/json">{"demo": [{"time": "17:00", "mode": "NORMAL", "island": false, "ess": "+0.35", "ev": "+0.00", "action": ""}, {"time": "17:01", "mode": "NORMAL", "island": false, "ess": "+0.40", "ev": "+0.00", "action": ""}, {"time": "17:02", "mode": "NORMAL", "island": false, "ess": "+0.39", "ev": "+0.00", "action": ""}, {"time": "17:03", "mode": "NORMAL", "island": false, "ess": "+0.54", "ev": "+0.00", "action": ""}, {"time": "17:04", "mode": "NORMAL", "island": false, "ess": "+0.57", "ev": "+0.00", "action": ""}, {"time": "17:05", "mode": "SUSPECT", "island": false, "ess": "+0.38", "ev": "+0.00", "action": "autonomous"}, {"time": "17:06", "mode": "SUSPECT", "island": false, "ess": "+0.51", "ev": "+0.00", "action": "autonomous"}, {"time": "17:07", "mode": "SUSPECT", "island": false, "ess": "+0.38", "ev": "+0.00", "action": "autonomous"}, {"time": "17:08", "mode": "FAILSAFE", "island": false, "ess": "+0.58", "ev": "+0.00", "action": "autonomous"}, {"time": "17:09", "mode": "FAILSAFE", "island": false, "ess": "+0.43", "ev": "+0.00", "action": "autonomous"}, {"time": "17:10", "mode": "FAILSAFE", "island": false, "ess": "+0.35", "ev": "+0.00", "action": "autonomous"}, {"time": "17:11", "mode": "FAILSAFE", "island": false, "ess": "+0.35", "ev": "+0.00", "action": "autonomous"}, {"time": "17:12", "mode": "FAILSAFE", "island": false, "ess": "+0.34", "ev": "+0.00", "action": "autonomous"}, {"time": "17:13", "mode": "FAILSAFE", "island": false, "ess": "+0.33", "ev": "+0.00", "action": "autonomous"}, {"time": "17:14", "mode": "FAILSAFE", "island": false, "ess": "+0.02", "ev": "+0.00", "action": "autonomous"}, {"time": "17:15", "mode": "FAILSAFE", "island": false, "ess": "-0.00", "ev": "+0.00", "action": "autonomous"}, {"time": "17:16", "mode": "FAILSAFE", "island": false, "ess": "+0.09", "ev": "+0.00", "action": "autonomous"}, {"time": "17:17", "mode": "FAILSAFE", "island": false, "ess": "-0.10", "ev": "+0.00", "action": "autonomous"}, {"time": "17:18", "mode": "FAILSAFE", "island": false, "ess": "-0.00", "ev": "+0.00", "action": "autonomous"}, {"time": "17:19", "mode": "FAILSAFE", "island": false, "ess": "-0.17", "ev": "+0.00", "action": "autonomous"}, {"time": "17:20", "mode": "RESYNC", "island": false, "ess": "-0.08", "ev": "+0.00", "action": "autonomous"}, {"time": "17:21", "mode": "NORMAL", "island": false, "ess": "-0.10", "ev": "+0.00", "action": ""}, {"time": "17:22", "mode": "NORMAL", "island": false, "ess": "-0.18", "ev": "+0.00", "action": ""}, {"time": "17:23", "mode": "NORMAL", "island": false, "ess": "-0.36", "ev": "+0.00", "action": ""}, {"time": "17:24", "mode": "NORMAL", "island": false, "ess": "-0.40", "ev": "+0.00", "action": ""}, {"time": "17:25", "mode": "NORMAL", "island": true, "ess": "+0.25", "ev": "+0.00", "action": "island"}, {"time": "17:26", "mode": "NORMAL", "island": true, "ess": "+0.27", "ev": "+0.00", "action": "island"}, {"time": "17:27", "mode": "NORMAL", "island": true, "ess": "+0.21", "ev": "+0.00", "action": "island"}, {"time": "17:28", "mode": "NORMAL", "island": true, "ess": "+0.26", "ev": "+0.00", "action": "island"}, {"time": "17:29", "mode": "NORMAL", "island": true, "ess": "+0.27", "ev": "+0.00", "action": "island"}, {"time": "17:30", "mode": "NORMAL", "island": true, "ess": "+0.35", "ev": "+0.00", "action": "island"}, {"time": "17:31", "mode": "NORMAL", "island": true, "ess": "+0.34", "ev": "+0.00", "action": "island"}, {"time": "17:32", "mode": "NORMAL", "island": true, "ess": "+0.28", "ev": "+0.00", "action": "island"}, {"time": "17:33", "mode": "NORMAL", "island": true, "ess": "+0.28", "ev": "+0.00", "action": "island"}, {"time": "17:34", "mode": "NORMAL", "island": true, "ess": "+0.26", "ev": "+0.00", "action": "island"}, {"time": "17:35", "mode": "NORMAL", "island": false, "ess": "-0.36", "ev": "+0.00", "action": ""}, {"time": "17:36", "mode": "NORMAL", "island": false, "ess": "-0.56", "ev": "+0.00", "action": ""}, {"time": "17:37", "mode": "NORMAL", "island": false, "ess": "-0.40", "ev": "+0.00", "action": ""}, {"time": "17:38", "mode": "NORMAL", "island": false, "ess": "-0.10", "ev": "+0.00", "action": "derate_ess"}, {"time": "17:39", "mode": "NORMAL", "island": false, "ess": "-0.50", "ev": "+0.00", "action": ""}], "costs": {"0.05": [2.1870819166088014, 2.188330546482886, 2.6380831884948686], "0.1": [2.1870819166088014, 2.1893406164799303, 2.8598856098306475], "0.2": [2.1870819166088014, 2.1912600385260106, 3.4804674927854937], "0.3": [2.1870819166088014, 2.193328570391788, 4.198198449395979]}, "detectors": [["Hardware limits", 23.0], ["Static threshold", 64.0], ["Window-level EVT", 46.666666666666664], ["Channel-wise EVT", 88.0], ["Hybrid EVT", 88.66666666666667]], "coverage": [97.7, 87.5], "unit": {"summary": "9/9 passed", "note": "The repository test suite was run locally with pytest.", "cases": [["State-of-charge interlock", "Pass"], ["Departure state of charge", "Pass"], ["Supervisor state transitions", "Pass"], ["OTA tamper rejection and rollback", "Pass"], ["EV reserve during islanding", "Pass"], ["Rejection of rule-violating requests", "Pass"], ["Hash-chain tamper detection", "Pass"], ["Scheduler reserve control", "Pass"], ["POT threshold and consecutive-window alarm", "Pass"]]}}</script>
+<script>
+const data = JSON.parse(document.getElementById('test-data').textContent);
+const byId = id => document.getElementById(id);
+const events = [...byId('events').querySelectorAll('button')];
+const minute = byId('minute');
+const wan = byId('wan');
+
+function renderMinute() {
+  const index = Number(minute.value);
+  const entry = data.demo[index];
+  byId('time').textContent = entry.time;
+  byId('mode').textContent = entry.mode;
+  byId('grid').textContent = entry.island ? 'Islanded' : 'Grid-connected';
+  byId('power').textContent = entry.ess + ' / ' + entry.ev + ' kW';
+  byId('action').textContent = 'Control action · ' + ({autonomous:'Autonomous edge control',derate_ess:'ESS power derating',island:'Islanded operation'}[entry.action] || entry.action || 'No additional action');
+  minute.setAttribute('aria-valuetext', entry.time + ' ' + entry.mode);
+  events.forEach(button => button.setAttribute('aria-pressed', Number(button.dataset.step) === index));
+}
+
+function fillRows(tbody, rows, showBar = false) {
+  tbody.replaceChildren();
+  for (const [label, value, percent] of rows) {
+    const row = tbody.insertRow();
+    const name = row.insertCell();
+    name.textContent = label;
+    row.insertCell().textContent = value;
+    if (showBar) {
+      const bar = document.createElement('div');
+      bar.className = 'bar';
+      bar.setAttribute('aria-hidden', 'true');
+      const fill = document.createElement('i');
+      fill.style.width = percent + '%';
+      bar.append(fill);
+      name.append(bar);
+    }
+  }
+}
+
+function renderCosts() {
+  const values = data.costs[wan.value];
+  const labels = ['Autonomous edge control', 'Cloud with equivalent local fallback', 'Cloud with unmanaged charging fallback'];
+  fillRows(byId('costs'), values.map((value, i) => [labels[i], '$' + value.toFixed(2)]));
+}
+minute.addEventListener('input', renderMinute);
+wan.addEventListener('change', renderCosts);
+events.forEach(button => button.addEventListener('click', () => { minute.value = button.dataset.step; renderMinute(); }));
+renderMinute();
+renderCosts();
+fillRows(byId('detectors'), data.detectors.map(([name,pct]) => [name, pct.toFixed(1) + '%', pct]), true);
+byId('outage').textContent = 'Critical loads fully served across 1,000 simulated outages · Edge ' + data.coverage[0].toFixed(1) + '% / Cloud ' + data.coverage[1].toFixed(1) + '%';
+byId('unit-summary').textContent = 'Unit tests · ' + data.unit.summary;
+byId('unit-meta').textContent = data.unit.note;
+fillRows(byId('checks'), data.unit.cases);
+</script>
+</body></html>
