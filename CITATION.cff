@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the article and this software release."
+title: "edgecloud-monitoring: reference implementation of an edge-cloud real-time monitoring and anomaly detection system"
+version: 1.1.0
+date-released: 2026-12-18
+license: MIT
+repository-code: "https://github.com/limdaihwan/edgecloud-monitoring"
+authors:
+  - family-names: Lim
+    given-names: Dai Hwan
+    affiliation: "SmartFarm AI Data Laboratory, Hoseo University"
+    orcid: "https://orcid.org/0000-0002-0749-7983"
+  - family-names: Baslam
+    given-names: Marouane
+    affiliation: "GrowSmart B.V."
+  - family-names: Moon
+    given-names: JeiHyun
+    affiliation: "Sunwoo Electric & Construction Co., Ltd."
+  - family-names: Lee
+    given-names: JoonTae
+    affiliation: "SmartFarm AI Data Laboratory, Hoseo University"
+  - family-names: Hwang
+    given-names: HyunHo
+    affiliation: "Department of Defense Convergence Technology, Hanyang Cyber University"
+keywords:
+  - edge-cloud architecture
+  - anomaly detection
+  - temporal convolutional network
+  - extreme value theory
+  - vehicle-to-home

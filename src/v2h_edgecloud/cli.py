@@ -72,6 +72,11 @@ def cmd_revision(a):
     runpy.run_module('v2h_edgecloud.revision.detection_revision', run_name='__main__')
 
 
+def cmd_dashboard(a):
+    from .dashboard import serve
+    serve(host=a.host, port=a.port, open_browser=a.open)
+
+
 def cmd_demo(a):
     import numpy as np
     from .profiles import make_day, plugged
@@ -98,6 +103,9 @@ def main(argv=None):
             s.add_argument('--retrain', action='store_true', help='train the TCN-AE instead of loading weights')
             s.add_argument('--epochs', type=int, default=50)
         s.set_defaults(fn=fn)
+    d = sub.add_parser('dashboard', help='interactive test dashboard (local web server)')
+    d.add_argument('--host', default='127.0.0.1'); d.add_argument('--port', type=int, default=8050)
+    d.add_argument('--open', action='store_true', help='open the browser'); d.set_defaults(fn=cmd_dashboard)
     a = p.parse_args(argv)
     if a.cmd == 'all':
         for f in (cmd_energy, cmd_governance, cmd_scheduler, cmd_faults, cmd_extensions):

@@ -27,4 +27,4 @@ v2h-edgecloud = "v2h_edgecloud.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-v2h_edgecloud = ["models/*.pt"]
+v2h_edgecloud = ["models/*.pt", "models/*.json", "dashboard/static/*.html"]

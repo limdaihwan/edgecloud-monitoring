@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Edge–Cloud Monitoring Test Bench</title>
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--ink:#17202a;--mut:#5d6b7a;--line:#dde3ea;--acc:#1f5fbf;--ok:#11875d;--bad:#c62f4b;--warn:#b7791f;--res:#8a56b8}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1318;--card:#161c23;--ink:#e6ebf0;--mut:#9aa7b4;--line:#2a333d;--acc:#6ea2ff;--ok:#38c08b;--bad:#ff6b85;--warn:#e7b04f;--res:#c49af0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans KR",sans-serif}
+header{padding:18px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;color:var(--mut);font-size:13px}
+nav{display:flex;gap:4px;padding:0 24px;background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{border:0;background:none;padding:10px 14px;font:inherit;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav button.on{color:var(--acc);border-bottom-color:var(--acc)}
+main{max-width:1200px;margin:0 auto;padding:20px 24px 48px}
+section[hidden]{display:none}
+.grid{display:grid;grid-template-columns:280px minmax(0,1fr);gap:20px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+select,input{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+button.run{margin-top:14px;width:100%;padding:9px;border:0;border-radius:6px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}
+button.run:disabled{opacity:.6;cursor:wait}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.kpi span{display:block;font-size:12px;color:var(--mut)}
+.kpi b{font-size:22px;font-variant-numeric:tabular-nums}
+svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mut);margin:6px 0}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+.pass{color:var(--ok);font-weight:700}.fail{color:var(--bad);font-weight:700}
+.note{font-size:12px;color:var(--mut);margin-top:10px}
+.status{font-size:13px;color:var(--mut);min-height:1.4em;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+<h1>Edge–Cloud Monitoring Test Bench</h1>
+<p>Runs the package code on this computer: hybrid fault detection, WAN outages, grid outages, governance, and self-tests. All V2H results are simulations. <span id="ver"></span></p>
+</header>
+<nav>
+<button data-t="self" class="on">Self-test</button><button data-t="fault">Fault detection</button><button data-t="wan">WAN outage</button><button data-t="grid">Grid outage</button><button data-t="gov">Governance</button>
+</nav>
+<main>
+<section id="t-self">
+<div class="card"><button class="run" id="b-self" style="width:auto;padding:9px 18px;margin:0">Run self-tests</button>
+<div class="status" id="s-self"></div>
+<table id="tbl-self"></table></div>
+</section>
+
+<section id="t-fault" hidden><div class="grid">
+<div class="card">
+<label for="f-kind">Fault</label>
+<select id="f-kind"><option value="overcurrent">Charger overcurrent</option><option value="voltage">Voltage deviation</option><option value="sensor">Sensor integrity</option><option value="soc">EV SOC decline</option><option value="thermal">ESS over-temperature</option><option value="none">None (normal operation)</option></select>
+<label for="f-seed">Episode seed</label><input id="f-seed" type="number" value="3">
+<button class="run" id="b-fault">Inject and detect</button>
+<div class="status" id="s-fault"></div>
+<p class="note">A 30-min 1 Hz episode is drawn from the test days, the fault is injected 10–20 min in, and the hybrid detector of the paper (TCN–AE window score OR residual checks, 3 consecutive windows) is evaluated. Scores are divided by their thresholds, so 1 is the alarm level.</p>
+</div>
+<div><div class="kpis" id="k-fault"></div>
+<div class="card"><div class="legend" id="lg-sig"></div><svg id="g-sig" viewBox="0 0 800 200"></svg></div>
+<div class="card" style="margin-top:12px"><div class="legend"><span><i style="background:var(--acc)"></i>TCN–AE window score / τ</span><span><i style="background:var(--res)"></i>max residual score / τ<sub>k</sub></span><span><i style="background:var(--bad)"></i>fault onset</span><span><i style="background:var(--ok)"></i>hybrid alarm</span></div><svg id="g-score" viewBox="0 0 800 220"></svg></div>
+</div></div></section>
+
+<section id="t-wan" hidden><div class="grid">
+<div class="card">
+<label for="w-u">WAN unavailability (%)</label><input id="w-u" type="number" value="30" min="0" max="60">
+<label for="w-md">Mean outage (min)</label><input id="w-md" type="number" value="30" min="1">
+<label for="w-hold">Set-point hold (min)</label><input id="w-hold" type="number" value="5" min="1">
+<label for="w-k">Heartbeat retries K</label><input id="w-k" type="number" value="3" min="1">
+<label for="w-season">Season</label><select id="w-season"><option>summer</option><option>winter</option><option>spring</option><option>autumn</option></select>
+<label for="w-seed">Seed</label><input id="w-seed" type="number" value="7">
+<button class="run" id="b-wan">Simulate one day</button><div class="status" id="s-wan"></div>
+</div>
+<div><div class="kpis" id="k-wan"></div>
+<div class="card"><div class="legend"><span><i style="background:var(--ok)"></i>Edge</span><span><i style="background:var(--bad)"></i>Cloud, unmanaged fallback</span><span><i style="background:var(--warn)"></i>Cloud, same local rule</span><span><i style="background:var(--mut);opacity:.4;height:10px"></i>WAN down</span></div><svg id="g-wan" viewBox="0 0 800 240"></svg>
+<div class="legend"><span><i style="background:var(--ok)"></i>NORMAL</span><span><i style="background:var(--warn)"></i>SUSPECT</span><span><i style="background:var(--bad)"></i>LOCAL FAIL-SAFE</span><span><i style="background:var(--acc)"></i>RESYNC</span></div><svg id="g-sup" viewBox="0 0 800 40"></svg></div>
+</div></div></section>
+
+<section id="t-grid" hidden><div class="grid">
+<div class="card">
+<label for="o-n">Outage events</label><input id="o-n" type="number" value="300" min="50" max="2000">
+<label for="o-crit">Critical load (kW)</label><input id="o-crit" type="number" value="0.45" step="0.05">
+<label for="o-res">EV mobility reserve (SOC)</label><input id="o-res" type="number" value="0.30" step="0.05">
+<label for="o-plug">EV plugged-in probability</label><input id="o-plug" type="number" value="0.7" step="0.05">
+<label for="o-seed">Seed</label><input id="o-seed" type="number" value="11">
+<button class="run" id="b-grid">Run Monte Carlo</button><div class="status" id="s-grid"></div>
+</div>
+<div><div class="kpis" id="k-grid"></div>
+<div class="card"><div class="legend"><span><i style="background:var(--ok);height:10px"></i>Edge (shedding + reserve)</span><span><i style="background:var(--bad);height:10px"></i>Uncoordinated</span></div><svg id="g-grid" viewBox="0 0 800 260"></svg></div>
+</div></div></section>
+
+<section id="t-gov" hidden><div class="grid">
+<div class="card">
+<label for="g-n">Requests</label><input id="g-n" type="number" value="2000" min="100" max="12000">
+<label for="g-v">Injected violations (share)</label><input id="g-v" type="number" value="0.2" step="0.05" min="0" max="0.6">
+<button class="run" id="b-gov">Replay workload</button><div class="status" id="s-gov"></div>
+<p class="note">Agent proposals pass the gateway (identity, model version, scope, context freshness, SOC floor, risk rule). The ledger here is a local hash chain, not a Fabric network.</p>
+</div>
+<div><div class="kpis" id="k-gov"></div><div class="card"><table id="tbl-gov"></table></div></div>
+</div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+async function call(path,body){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
+function kpis(el,items){$(el).innerHTML=items.map(([l,v])=>`<div class="kpi"><span>${l}</span><b>${v}</b></div>`).join('')}
+function line(svg,series,o){const W=800,H=+svg.getAttribute('viewBox').split(' ')[3],m={l:52,r:10,t:10,b:24};
+ const all=series.flatMap(s=>s.y.filter(v=>v!==null&&isFinite(v)));let y0=o.y0??Math.min(...all),y1=o.y1??Math.max(...all);
+ if(o.log){y0=Math.log10(o.y0);y1=Math.log10(o.y1)} if(y1===y0)y1=y0+1;
+ const n=Math.max(...series.map(s=>s.y.length));const X=i=>m.l+(W-m.l-m.r)*i/(n-1);const Y=v=>{let z=o.log?Math.log10(Math.max(v,o.y0)):v;z=Math.min(Math.max(z,y0),y1);return H-m.b-(H-m.t-m.b)*(z-y0)/(y1-y0)};
+ let g='';(o.bands||[]).forEach(b=>g+=`<rect x="${X(b[0])}" y="${m.t}" width="${Math.max(1,X(b[1])-X(b[0]))}" height="${H-m.t-m.b}" fill="${css('--mut')}" opacity=".18"/>`);
+ const ticks=o.log?[o.y0,1,o.y1]:[0,.25,.5,.75,1].map(f=>y0+(y1-y0)*f);
+ ticks.forEach(v=>{const y=Y(v);g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${y+4}" font-size="11" text-anchor="end" fill="${css('--mut')}">${+v.toPrecision(3)}</text>`});
+ (o.xt||[]).forEach(([i,t])=>g+=`<text x="${X(i)}" y="${H-6}" font-size="11" text-anchor="middle" fill="${css('--mut')}">${t}</text>`);
+ (o.h||[]).forEach(([v,c])=>g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c}" stroke-dasharray="5 4"/>`);
+ (o.v||[]).forEach(([i,c])=>g+=`<line x1="${X(i)}" x2="${X(i)}" y1="${m.t}" y2="${H-m.b}" stroke="${c}" stroke-width="1.5"/>`);
+ series.forEach(s=>{let d='',pen=false;s.y.forEach((v,i)=>{if(v===null||!isFinite(v)){pen=false;return}d+=(pen?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1);pen=true});g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="${s.w||1.6}"/>`});
+ svg.innerHTML=g}
+function tabs(t){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!=='t-'+t)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tabs(b.dataset.t));
+async function run(btn,st,fn){$(btn).disabled=true;$(st).textContent='Running…';try{await fn();$(st).textContent='Done.'}catch(e){$(st).textContent='Error: '+e.message}$(btn).disabled=false}
+$('b-self').onclick=()=>run('b-self','s-self',async()=>{const r=await call('/api/selftest');
+ $('tbl-self').innerHTML='<tr><th>Check</th><th>Result</th><th>Detail</th><th>ms</th></tr>'+r.checks.map(c=>`<tr><td>${c.name}</td><td class="${c.ok?'pass':'fail'}">${c.ok?'PASS':'FAIL'}</td><td>${c.detail}</td><td>${c.ms}</td></tr>`).join('');
+ $('s-self').textContent=`${r.passed} of ${r.total} checks passed.`});
+$('b-fault').onclick=()=>run('b-fault','s-fault',async()=>{const r=await call('/api/fault',{kind:$('f-kind').value,seed:+$('f-seed').value});
+ const f=v=>v===null?'not raised':(r.t0===null?`false alarm at ${v} s`:`+${v} s`);
+ kpis('k-fault',[['Hybrid alarm',f(r.hybrid)],['Residual checks',f(r.residual)],['TCN–AE window',r.have_tcn?f(r.window):'PyTorch not installed'],['Hardware limits',f(r.hardware)],['Scoring time',r.score_ms+' ms / 30 min']]);
+ const step=r.step,xt=[0,60,120,180,240,300,360].map(i=>[i,(i*step/60)+' min']);const onset=r.t0===null?[]:[[r.t0/step,css('--bad')]];
+ const al=(r.hybrid===null||r.t0===null)?[]:[[(r.t0+r.hybrid)/step,css('--ok')]];
+ $('lg-sig').innerHTML=`<span><i style="background:${css('--ink')}"></i>${r.signal_label}</span>`;
+ line($('g-sig'),[{y:r.signal,c:css('--ink'),w:1.2}],{xt,v:onset});
+ line($('g-score'),[{y:r.window_score,c:css('--acc')},{y:r.residual_score,c:css('--res')}],{log:true,y0:0.01,y1:1000,xt,h:[[1,css('--bad')]],v:onset.concat(al)})});
+$('b-wan').onclick=()=>run('b-wan','s-wan',async()=>{const r=await call('/api/operation',{unavailability:$('w-u').value/100,mean_outage:+$('w-md').value,hold:+$('w-hold').value,k_retries:+$('w-k').value,season:$('w-season').value,seed:+$('w-seed').value});
+ kpis('k-wan',[['Edge cost','US$ '+r.edge.cost],['Cloud, unmanaged fallback','US$ '+r.cloud.cost],['Cloud, same local rule','US$ '+r.cloud_local.cost],['WAN down',r.link.filter(x=>!x).length+' min'],['Cloud fallback minutes',r.cloud.fallback_min]]);
+ const bands=[];let a=null;r.link.forEach((u,i)=>{if(!u&&a===null)a=i;if((u||i===r.link.length-1)&&a!==null){bands.push([a/2,i/2]);a=null}});
+ const xt=[0,3,6,9,12,15,18,21,24].map(h=>[h*30,h+'h']);
+ line($('g-wan'),[{y:r.cloud.imp,c:css('--bad')},{y:r.cloud_local.imp,c:css('--warn')},{y:r.edge.imp,c:css('--ok'),w:2}],{y0:0,bands,xt});
+ const col=[css('--ok'),css('--warn'),css('--bad'),css('--acc')];let g='',s=0;for(let i=1;i<=r.supervisor.length;i++){if(i===r.supervisor.length||r.supervisor[i]!==r.supervisor[s]){g+=`<rect x="${52+748*s/1440}" y="8" width="${748*(i-s)/1440+.5}" height="24" fill="${col[r.supervisor[s]]}"/>`;s=i}}$('g-sup').innerHTML=g});
+$('b-grid').onclick=()=>run('b-grid','s-grid',async()=>{const r=await call('/api/outage',{n:+$('o-n').value,critical_kw:+$('o-crit').value,reserve:+$('o-res').value,plug_prob:+$('o-plug').value,seed:+$('o-seed').value});
+ kpis('k-grid',[['Edge: fully supplied',r.edge.full+' %'],['Uncoordinated',r.cloud.full+' %'],['Edge: EVs below 30%',r.edge.ev_below_30+' %'],['Uncoordinated: EVs below 30%',r.cloud.ev_below_30+' %']]);
+ const W=800,H=260,m={l:52,b:28,t:24},bw=(W-m.l-10)/r.bins.length;let g='';[0,25,50,75,100].forEach(v=>{const y=H-m.b-(H-m.b-m.t)*v/100;g+=`<line x1="${m.l}" x2="790" y1="${y}" y2="${y}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${y+4}" font-size="11" text-anchor="end" fill="${css('--mut')}">${v}</text>`});
+ r.bins.forEach((b,i)=>{[['edge',css('--ok'),.15],['cloud',css('--bad'),.5]].forEach(([k,c,o])=>{const v=r[k].bins[i]||0,h=(H-m.b-m.t)*v/100;g+=`<rect x="${m.l+bw*i+bw*o}" y="${H-m.b-h}" width="${bw*.33}" height="${h}" fill="${c}"/><text x="${m.l+bw*i+bw*o+bw*.165}" y="${H-m.b-h-4}" font-size="11" text-anchor="middle" fill="${css('--ink')}">${v}</text>`});g+=`<text x="${m.l+bw*i+bw/2}" y="${H-8}" font-size="11" text-anchor="middle" fill="${css('--mut')}">${b} h</text>`});$('g-grid').innerHTML=g});
+$('b-gov').onclick=()=>run('b-gov','s-gov',async()=>{const r=await call('/api/governance',{n:+$('g-n').value,violations:+$('g-v').value});
+ kpis('k-gov',[['Permit',r.permit],['Deny',r.deny],['Escalate',r.escalate],['False permits',r.false_permits],['Evidence size',r.evidence_bytes.mean.toFixed(1)+' B']]);
+ $('tbl-gov').innerHTML='<tr><th>Injected violation</th><th>Denied</th></tr>'+Object.entries(r.denied_by_type).map(([k,v])=>`<tr><td>${k.replace(/_/g,' ')}</td><td>${v}</td></tr>`).join('')+`<tr><td>Ledger hash chain verified</td><td class="${r.ledger_ok?'pass':'fail'}">${r.ledger_ok}</td></tr>`});
+fetch('/api/info').then(r=>r.json()).then(i=>{$('ver').textContent=`Package ${i.version}; TCN–AE ${i.torch?'loaded':'not available (install PyTorch)'}.`});
+</script>
+</body>
+</html>

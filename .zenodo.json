@@ -1,0 +1,37 @@
+{
+  "title": "edgecloud-monitoring: reference implementation of an edge-cloud real-time monitoring and anomaly detection system",
+  "upload_type": "software",
+  "description": "Reference implementation and reproduction code for the article 'Design and Implementation of an Intelligent Real-Time Monitoring and Anomaly Detection System Based on Edge-Cloud Architecture' (extended version of ECICE 2026 paper T260172). Includes the V2H dispatch and fail-safe runtime, TCN-AE detector with EVT/POT calibration and physics-consistency residual checks, trained V2H detector weights, fixed-seed experiments, and reference results. V2H results are simulation-based.",
+  "creators": [
+    {
+      "name": "Lim, Dai Hwan",
+      "affiliation": "SmartFarm AI Data Laboratory, Hoseo University",
+      "orcid": "0000-0002-0749-7983"
+    },
+    {
+      "name": "Baslam, Marouane",
+      "affiliation": "GrowSmart B.V."
+    },
+    {
+      "name": "Moon, JeiHyun",
+      "affiliation": "Sunwoo Electric & Construction Co., Ltd."
+    },
+    {
+      "name": "Lee, JoonTae",
+      "affiliation": "SmartFarm AI Data Laboratory, Hoseo University"
+    },
+    {
+      "name": "Hwang, HyunHo",
+      "affiliation": "Department of Defense Convergence Technology, Hanyang Cyber University"
+    }
+  ],
+  "license": "MIT",
+  "version": "1.1.0",
+  "keywords": [
+    "edge-cloud architecture",
+    "anomaly detection",
+    "temporal convolutional network",
+    "extreme value theory",
+    "vehicle-to-home"
+  ]
+}

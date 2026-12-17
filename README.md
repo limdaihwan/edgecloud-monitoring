@@ -16,12 +16,6 @@ Reference implementation and reproduction code for
 
 V2H 결과는 모두 시뮬레이션이며 실측 V2H 데이터가 아닙니다. 공개 벤치마크(SWaT, SMD, CWRU) 결과는 학회판에서 보고한 값이며, 이 저장소에는 데이터셋이 들어 있지 않습니다.
 
-## English test dashboard
-
-[Screenshot](docs/dashboard/preview.png) · [Interactive HTML](docs/dashboard/index.html)
-
-Download and open the HTML in a browser to replay the CLI fault-response simulation and compare reference results. The dashboard also records the local run of the repository's pytest suite (9/9 passed).
-
 ## 빠른 시작
 
 ```bash
@@ -33,6 +27,30 @@ pytest -q                          # 단위 테스트
 v2h-edgecloud demo                 # WAN 단절 → 정전 → 열 이상 런타임 데모
 v2h-edgecloud revision --out out   # 논문 Table 9–13, Figure 4–7의 수치
 ```
+
+## 대화형 테스트 대시보드
+
+```bash
+v2h-edgecloud dashboard --open      # http://127.0.0.1:8050
+```
+
+브라우저에서 이 컴퓨터의 패키지 코드를 직접 실행합니다. 외부 서버나 인터넷 연결이 필요 없습니다.
+
+| 탭 | 내용 |
+|---|---|
+| Self-test | 하드 인터록, 하트비트 감독기, 서명 OTA·롤백, 정전 시 EV 예비, 하이브리드 탐지기, 거버넌스 게이트웨이를 통과/실패로 점검 |
+| Fault detection | 결함 종류와 시드를 골라 30분 에피소드에 주입하고, 신호와 점수(임계값 대비), 경보 시점을 표시 |
+| WAN outage | 불가용률, 평균 단절 시간, 설정값 유지 시간, 재시도 K를 바꿔 엣지, 클라우드(비관리 폴백), 클라우드(같은 로컬 규칙)를 하루 단위로 비교하고 감독기 상태를 표시 |
+| Grid outage | 정전 몬테카를로: 중요 부하, EV 예비, 연결 확률별 완전 공급률 |
+| Governance | 에이전트 요청 재생: Permit, Deny, Escalate와 증거 크기 |
+
+TCN-AE 점수는 PyTorch가 설치되어 있을 때 계산됩니다. 없으면 잔차 검사만 표시합니다.
+
+## English test dashboard
+
+[Screenshot](docs/dashboard/preview.png) · [Interactive HTML](docs/dashboard/index.html)
+
+Download and open the HTML in a browser to replay the CLI fault-response simulation and compare reference results. The dashboard also records the local run of the repository's pytest suite (9/9 passed).
 
 ## 논문 표·그림과 명령
 
